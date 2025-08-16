@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+    <style>
+        /* Local fallback fonts */
+        @font-face {
+            font-family: 'RobotFont';
+            src: local('Consolas'), local('Monaco'), local('Courier New'), monospace;
+            font-weight: normal;
+        }
+
+        @font-face {
+            font-family: 'RobotFont';
+            src: local('Consolas'), local('Monaco'), local('Courier New'), monospace;
+            font-weight: bold;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 50%, #16213e 100%);
+            font-family: 'RobotFont', 'Consolas', 'Monaco', 'Courier New', monospace;
+            color: #00ff88;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(circle at 20% 80%, rgba(0, 255, 136, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 123, 255, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 40% 40%, rgba(255, 0, 136, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        h1 {
+            color: #00ff88;
+            text-align: center;
+            font-weight: 900;
+            font-size: 2.5rem;
+            margin: 20px 0 30px 0;
+            text-shadow: 0 0 20px rgba(0, 255, 136, 0.5);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .control-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .video-container {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 30px auto;
+            border: 3px solid #00ff88;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow:
+                0 0 30px rgba(0, 255, 136, 0.3),
+                inset 0 0 20px rgba(0, 255, 136, 0.1);
+            background: rgba(0, 20, 40, 0.8);
+            backdrop-filter: blur(10px);
+            position: relative;
+        }
+
+        .video-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, #00ff88, transparent);
+            animation: scan 2s infinite;
+        }
+
+        @keyframes scan {
+
+            0%,
+            100% {
+                opacity: 0;
+            }
+
+            50% {
+                opacity: 1;
+            }
+        }
+
+        .video-stream {
+            width: 100%;
+            height: auto;
+            display: block;
+            filter: contrast(1.1) brightness(1.05);
+        }
+
+        .connection-status {
+            margin: 10px auto;
+            padding: 10px 20px;
+            color: white;
+            font-weight: bold;
+            border-radius: 25px;
+            max-width: 300px;
+            text-align: center;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .connected {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border-color: #00ff88;
+            box-shadow: 0 0 20px rgba(0, 255, 136, 0.4);
+        }
+
+        .disconnected {
+            background: linear-gradient(135deg, #ff4757, #c44569);
+            color: #fff;
+            border-color: #ff4757;
+            box-shadow: 0 0 20px rgba(255, 71, 87, 0.4);
+        }
+
+        #mainTable {
+            width: 100%;
+            max-width: 500px;
+            margin: 0 auto;
+            table-layout: fixed;
+            border-spacing: 15px;
+        }
+
+        td {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 123, 255, 0.1));
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            box-shadow:
+                0 8px 25px rgba(0, 0, 0, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            height: 60px;
+            text-align: center;
+            vertical-align: middle;
+            cursor: pointer;
+        }
+
+        td::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 136, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        td:hover::before {
+            left: 100%;
+        }
+
+        td:hover {
+            border-color: #00ff88;
+            box-shadow:
+                0 12px 35px rgba(0, 0, 0, 0.4),
+                0 0 25px rgba(0, 255, 136, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        td:active {
+            transform: translateY(4px) scale(0.95);
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(0, 255, 136, 0.5),
+                inset 0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .arrows {
+            font-size: 28px;
+            color: #00ff88;
+            text-shadow: 0 0 10px rgba(0, 255, 136, 0.6);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.3));
+        }
+
+        .circularArrows {
+            font-size: 28px;
+            color: #007bff;
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
+        }
+
+        .circularArrows1 {
+            font-size: 28px;
+            color: #9b59b6;
+            text-shadow: 0 0 10px rgba(155, 89, 182, 0.6);
+        }
+
+        .circularArrows2 {
+            font-size: 28px;
+            color: #f1c40f;
+            text-shadow: 0 0 10px rgba(241, 196, 15, 0.6);
+        }
+
+        .control-section {
+            background: rgba(0, 20, 40, 0.4);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(0, 255, 136, 0.2);
+            border-radius: 20px;
+            padding: 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .slider-row {
+            background: rgba(0, 255, 136, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.2);
+            min-width: 250px;
+            max-width: 300px;
+            text-align: center;
+        }
+
+        .slider-row b {
+            color: #00ff88;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 0 5px rgba(0, 255, 136, 0.3);
+        }
+
+        .slidecontainer {
+            width: 100%;
+            margin: 10px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 25px;
+            background: linear-gradient(90deg, #1e3c72, #2a5298);
+            outline: none;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                0 0 10px rgba(0, 255, 136, 0.2);
+        }
+
+        .slider:hover {
+            box-shadow:
+                inset 0 2px 4px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(0, 255, 136, 0.4);
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(0, 255, 136, 0.5);
+            transition: all 0.2s ease;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow:
+                0 6px 20px rgba(0, 0, 0, 0.4),
+                0 0 20px rgba(0, 255, 136, 0.7);
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            cursor: pointer;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow:
+                0 4px 15px rgba(0, 0, 0, 0.3),
+                0 0 15px rgba(0, 255, 136, 0.5);
+        }
+
+        .center-button {
+            background: linear-gradient(135deg, #00ff88, #00cc6a) !important;
+            border: 3px solid #00ff88 !important;
+            box-shadow:
+                0 0 25px rgba(0, 255, 136, 0.5),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2) !important;
+        }
+
+        .center-button:hover {
+            box-shadow:
+                0 0 35px rgba(0, 255, 136, 0.7),
+                0 12px 35px rgba(0, 0, 0, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+        }
+
+        .noselect {
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            -khtml-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            max-width: 400px;
+            margin: 0 auto 30px auto;
+        }
+
+        .control-button {
+            background: linear-gradient(135deg, rgba(0, 255, 136, 0.1), rgba(0, 123, 255, 0.1));
+            border: 2px solid rgba(0, 255, 136, 0.3);
+            border-radius: 20px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2rem;
+                margin: 15px 0 20px 0;
+            }
+
+            .control-container {
+                padding: 15px;
+            }
+
+            #mainTable {
+                max-width: 100%;
+                border-spacing: 10px;
+            }
+
+            td {
+                height: 50px;
+            }
+
+            .arrows,
+            .circularArrows,
+            .circularArrows1,
+            .circularArrows2 {
+                font-size: 24px;
+            }
+        }
+
+        /* Glowing animation for active states */
+        @keyframes glow {
+
+            0%,
+            100% {
+                box-shadow:
+                    0 0 15px rgba(0, 255, 136, 0.3),
+                    0 8px 25px rgba(0, 0, 0, 0.3);
+            }
+
+            50% {
+                box-shadow:
+                    0 0 25px rgba(0, 255, 136, 0.6),
+                    0 8px 25px rgba(0, 0, 0, 0.3);
+            }
+        }
+
+        .active-control {
+            animation: glow 1s infinite;
+        }
+    </style>
+</head>
+
+<body class="noselect" align="center">
+    <div class="control-container">
+        <h1> ROVER CONTROL </h1>
+
+
+        <div class="video-container">
+            <img src="http://192.168.1.122/stream" alt="Loading camera stream..." class="video-stream">
+        </div>
+        <div id="stream-status" class="connection-status">Connecting to camera...</div>
+
+        <div class="control-section">
+            <table id="mainTable" style="margin:auto;table-layout:fixed" CELLSPACING=10>
+                <tr>
+                    <td ontouchstart='sendButtonInput("MoveCar", "6")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#11017;</span>
+                    </td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "1")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#8679;</span>
+                    </td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "5")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#11016;</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td ontouchstart='sendButtonInput("MoveCar", "3")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#8678;</span>
+                    </td>
+                    <td class="center-button"></td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "4")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#8680;</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td ontouchstart='sendButtonInput("MoveCar", "8")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#11019;</span>
+                    </td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "2")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#8681;</span>
+                    </td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "7")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="arrows">&#11018;</span>
+                    </td>
+                </tr>
+
+                <tr>
+                    <td ontouchstart='sendButtonInput("MoveCar", "9")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="circularArrows">&#8634;</span>
+                    </td>
+                    <td class="center-button"></td>
+                    <td ontouchstart='sendButtonInput("MoveCar", "10")' ontouchend='sendButtonInput("MoveCar", "0")'>
+                        <span class="circularArrows">&#8635;</span>
+                    </td>
+                </tr>
+            </table>
+            <div class="slider-row">
+                <b>Pan Control:</b>
+                <div class="slidecontainer">
+                    <input type="range" min="0" max="180" value="90" class="slider" id="Pan"
+                        oninput='sendButtonInput("Pan",value)'>
+                </div>
+            </div>
+
+        </div>
+
+
+    </div>
+
+    <script>
+        var webSocketUrl = "ws:\/\/" + window.location.hostname + "/ws";
+        var websocket;
+        var cameraIP = "192.168.1.185";
+        var videoStream = document.querySelector(".video-stream");
+        var streamStatus = document.getElementById("stream-status");
+
+        function initWebSocket() {
+            websocket = new WebSocket(webSocketUrl);
+            websocket.onopen = function (event) {
+
+                sendButtonInput("Pan", document.getElementById("Pan").value);
+                sendButtonInput("Tilt", document.getElementById("Tilt").value);
+
+            };
+            websocket.onclose = function (event) { setTimeout(initWebSocket, 2000); };
+            websocket.onmessage = function (event) { };
+        }
+
+        function sendButtonInput(key, value) {
+            var data = key + "," + value;
+            websocket.send(data);
+            console.log(data);
+        }
+
+        // Monitor video stream connection
+        function checkVideoStream() {
+            videoStream.onerror = function () {
+                streamStatus.innerHTML = "Camera disconnected";
+                streamStatus.className = "connection-status disconnected";
+
+                // Try reconnecting with a different URL
+                setTimeout(function () {
+                    var timestamp = new Date().getTime();
+                    videoStream.src = "http://" + cameraIP + "/stream?" + timestamp;
+                }, 5000);
+            };
+
+            videoStream.onload = function () {
+                streamStatus.innerHTML = "Camera connected";
+                streamStatus.className = "connection-status connected";
+            };
+        }
+
+        window.onload = function () {
+            initWebSocket();
+            checkVideoStream();
+        };
+
+        document.getElementById("mainTable").addEventListener("touchend", function (event) {
+            event.preventDefault()
+        });
+
+        document.addEventListener('keydown', function (event) {
+            if (event.key === 'w') { sendButtonInput("MoveCar", "1"); }
+            if (event.key === 'q') { sendButtonInput("MoveCar", "5"); }
+            if (event.key === 'e') { sendButtonInput("MoveCar", "6"); }
+            if (event.key === 's') { sendButtonInput("MoveCar", "2"); }
+            if (event.key === 'a') { sendButtonInput("MoveCar", "3"); }
+            if (event.key === 'd') { sendButtonInput("MoveCar", "4"); }
+            if (event.key === 'z') { sendButtonInput("MoveCar", "7"); }
+            if (event.key === 'x') { sendButtonInput("MoveCar", "8"); }
+            if (event.key === 'A') { sendButtonInput("MoveCar", "9"); }
+            if (event.key === 'D') { sendButtonInput("MoveCar", "10"); }
+            if (event.key === 'ArrowLeft') { sendButtonInput("MoveCam", "1"); }
+            if (event.key === 'ArrowRight') { sendButtonInput("MoveCam", "2"); }
+        });
+
+        document.addEventListener('keyup', function (event) {
+            if (event.key === 'w') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'q') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'e') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 's') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'a') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'd') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'z') { sendButtonInput("MoveCar", "0"); }
+            if (event.key === 'x') { sendButtonInput("MoveCar", "0"); }
+        });
+    </script>
+
+</body>
+
+</html>
